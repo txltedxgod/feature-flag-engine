@@ -2,18 +2,40 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/feature-flag-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/feature-flag-engine/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 In-memory thread-safe feature flag evaluator exposed via **FastAPI** (`flags/api.py`) using deterministic SHA-256 percentage rollout bucketing (`enabled` and `rollout_pct`).
+
+## Highlights
+
+- **Focused Python codebase** — structured around `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
+- **HTTP API** — exposes `4` documented route(s) including `GET /health`.
 
 ---
 
-## Endpoints
+## Architecture
 
-- `GET /health` — Service health check
-- `GET /api/v1/flags` — List configured feature flags
-- `PUT /api/v1/flags/{flag_key}` — Create or update a feature flag
-- `POST /api/v1/evaluate` — Evaluate a flag for a given entity key
+```mermaid
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
+```
 
-## Quick Start
+## Project layout
+
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+docker-compose.yml
+flags/ (__init__.py, api.py, engine.py)
+pyproject.toml
+requirements.txt
+tests/ (test_flags.py)
+```
+
+## Quick start
 
 ```bash
 pip install -r requirements.txt
@@ -26,10 +48,16 @@ uvicorn flags.api:app --host 0.0.0.0 --port 8000
 docker compose up --build
 ```
 
-## Testing & Linting
+## API endpoints
+
+- `GET /health`
+- `GET /api/v1/flags`
+- `PUT /api/v1/flags/{flag_key}`
+- `POST /api/v1/evaluate`
+
+## Testing
 
 ```bash
-pip install -r requirements.txt pytest ruff httpx
 ruff check .
 pytest -v tests/
 ```
